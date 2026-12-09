@@ -3,7 +3,9 @@ export const legalDocs = {
     title: "Syarat layanan",
     body: (
       <>
-        {/* <p className="rounded-xl bg-gold-100 p-4 text-sm">Draf. Perlu ditinjau pemilik layanan sebelum rilis.</p> */}
+        <p className="rounded-xl bg-gold-100 p-4 text-sm">
+          Update : 10 Desember 2026
+        </p>
         <p>
           Try CAT menyediakan latihan SKD CPNS. Soalnya adalah soal latihan,
           bukan soal asli, dan Try CAT bukan layanan resmi BKN. Tidak ada
@@ -31,7 +33,9 @@ export const legalDocs = {
     title: "Kebijakan privasi",
     body: (
       <>
-        {/* <p className="rounded-xl bg-gold-100 p-4 text-sm">Draf. Perlu ditinjau pemilik layanan sebelum rilis.</p> */}
+        <p className="rounded-xl bg-gold-100 p-4 text-sm">
+          Update : 10 Desember 2026
+        </p>
         <p>
           Kami menyimpan nama, email, jawaban dan skor latihan, riwayat pesanan,
           serta data teknis sesi (alamat IP dan jenis peramban) untuk
