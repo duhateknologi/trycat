@@ -10,8 +10,8 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:ci@localhost:5432/trycat
-      BETTER_AUTH_URL: http://localhost:3000
+      DATABASE_URL: postgresql://trycat_owner:@BiSMiLLaH03oWNeR@localhost:5432/trycat
+      BETTER_AUTH_URL: https://try-cat.web.id
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-000
     steps:
       - uses: actions/checkout@v4
