@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #22587a;
+  --color-navy-700: #193f58;
+  --color-navy-100: #e7eff4;
+  --color-teal: #368f78;
+  --color-teal-600: #2b7462;
+  --color-teal-100: #e3f1ec;
+  --color-gold: #c4a56a;
+  --color-gold-700: #7f6431;
+  --color-gold-100: #f7f0e1;
+  --color-ink: #0f1f2b;
+  --color-muted: #5b6b78;
+  --color-line: #e6ecef;
+  --color-page: #f6f9f9;
+  --color-danger: #b42318;
+  --color-danger-100: #fdecea;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--color-page); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+}
+
+@layer components {
+  .hero-gradient { background: linear-gradient(155deg, #22587a 0%, #193f58 70%, #12324a 100%); }
+  .card { border-radius: 22px; background: #fff; box-shadow: 0 10px 30px -12px rgb(34 88 122 / 0.18); }
+  .btn { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 0 24px; font-weight: 600; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--color-navy); color: #fff; }
+  .btn-white { background: #fff; color: var(--color-navy-700); }
+  .btn-soft { background: var(--color-navy-100); color: var(--color-navy); }
+  .btn-line { border: 1.5px solid var(--color-line); background: #fff; color: var(--color-navy); }
+  .input { min-height: 48px; width: 100%; border-radius: 12px; border: 1.5px solid var(--color-line); background: #fff; padding: 0 14px; font-size: 16px; font-weight: 400; }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+  .link { color: var(--color-teal-600); font-weight: 600; }
+}
+
+@layer components {
+  .legal-dialog { margin: auto; width: min(34rem, calc(100% - 2rem)); border: 0; border-radius: 24px; padding: 0; background: #fff; box-shadow: 0 30px 60px -20px rgb(15 31 43 / 0.45); }
+  .legal-dialog::backdrop { background: rgb(15 31 43 / 0.55); backdrop-filter: blur(3px); }
+  .btn { cursor: pointer; }
+}

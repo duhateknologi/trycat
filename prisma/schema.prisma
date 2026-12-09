@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  participant
+  admin
+}
+
+model User {
+  id              String    @id
+  name            String    @db.VarChar(60)
+  email           String    @unique @db.VarChar(190)
+  emailVerified   Boolean   @default(false)
+  image           String?
+  role            Role      @default(participant)
+  termsAcceptedAt DateTime? @db.Timestamptz
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @db.Timestamptz
+  sessions        Session[]
+  accounts        Account[]
+  exams           ExamSession[]
+  entitlements    Entitlement[]
+  orders          Order[]
+  drills          DrillSession[]
+  reviewItems     ReviewItem[]
+  twoFactorEnabled Boolean   @default(false)
+  twoFactor        TwoFactor[]
+  blockedAt        DateTime? @db.Timestamptz
+  blockReason      String?   @db.VarChar(300)
+  reports          QuestionReport[]
+  referralCode     String?    @unique @db.VarChar(8)
+  invitees         Referral[] @relation("referrer")
+  invitedBy        Referral?  @relation("invitee")
+  giftsGiven       PremiumGift[] @relation("giver")
+  giftClaimed      PremiumGift?  @relation("claimer")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz
+  refreshTokenExpiresAt DateTime? @db.Timestamptz
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz
+  updatedAt             DateTime  @updatedAt @db.Timestamptz
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz
+  createdAt  DateTime @default(now()) @db.Timestamptz
+  updatedAt  DateTime @updatedAt @db.Timestamptz
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+enum AuditOutcome {
+  success
+  failure
+  denied
+}
+
+// Hanya tambah: UPDATE/DELETE/TRUNCATE ditolak trigger. Tanpa foreign key.
+model AuditLog {
+  id         String       @id @default(uuid()) @db.Uuid
+  occurredAt DateTime     @default(now()) @db.Timestamptz
+  actorId    String?
+  actorRole  String       @db.VarChar(16)
+  action     String       @db.VarChar(64)
+  outcome    AuditOutcome
+  targetType String?      @db.VarChar(32)
+  targetId   String?      @db.VarChar(64)
+  ip         String?      @db.VarChar(45)
+  userAgent  String?      @db.VarChar(300)
+  requestId  String       @db.VarChar(64)
+  metadata   Json?
+
+  @@index([occurredAt])
+  @@index([actorId, occurredAt])
+  @@index([action, occurredAt])
+  @@map("audit_log")
+}
+
+enum Subtest {
+  TWK
+  TIU
+  TKP
+}
+
+enum QuestionStatus {
+  active
+  inactive
+}
+
+model Question {
+  id          String         @id @default(uuid()) @db.Uuid
+  code        String         @unique @db.VarChar(64)
+  subtest     Subtest
+  topic       String         @db.VarChar(60)
+  body        String         @db.VarChar(3000)
+  figureSvg   String?
+  options     Json
+  explanation String?
+  reference   String?        @db.VarChar(300)
+  status      QuestionStatus @default(active)
+  createdAt   DateTime       @default(now()) @db.Timestamptz
+  answers     ExamAnswer[]
+  drillAnswers DrillAnswer[]
+  reviewItems  ReviewItem[]
+  reports      QuestionReport[]
+
+  @@index([subtest, topic, status])
+  @@map("question")
+}
+
+enum ExamStatus {
+  in_progress
+  finished
+}
+
+enum FinishReason {
+  submitted
+  expired
+}
+
+// Satu sesi aktif per pengguna dijaga unique index parsial (lihat migrasi).
+model ExamSession {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       ExamStatus    @default(in_progress)
+  startedAt    DateTime      @default(now()) @db.Timestamptz
+  expiresAt    DateTime      @db.Timestamptz
+  finishedAt   DateTime?     @db.Timestamptz
+  finishReason FinishReason?
+  scoreTwk     Int?
+  scoreTiu     Int?
+  scoreTkp     Int?
+  scoreTotal   Int?
+  passed       Boolean?
+  answers      ExamAnswer[]
+
+  @@index([userId, startedAt])
+  @@index([status, expiresAt])
+  @@map("exam_session")
+}
+
+model ExamAnswer {
+  sessionId        String      @db.Uuid
+  session          ExamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  number           Int
+  questionId       String      @db.Uuid
+  question         Question    @relation(fields: [questionId], references: [id])
+  optionOrder      String      @db.VarChar(5)
+  selectedKey      String?     @db.VarChar(1)
+  flagged          Boolean     @default(false)
+  timeSpentSeconds Int         @default(0)
+  answeredAt       DateTime?   @db.Timestamptz
+  score            Int?
+
+  @@id([sessionId, number])
+  @@index([questionId])
+  @@map("exam_answer")
+}
+
+model Entitlement {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz
+  source    String   @db.VarChar(64)
+  revokedAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@unique([userId, source])
+  @@map("entitlement")
+}
+
+enum OrderStatus {
+  pending
+  paid
+  expired
+  failed
+  refunded
+}
+
+// Satu order pending per pengguna dijaga unique index parsial (lihat migrasi).
+model Order {
+  id                    String      @id @default(uuid()) @db.Uuid
+  orderId               String      @unique @db.VarChar(50)
+  userId                String
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  amount                Int
+  status                OrderStatus @default(pending)
+  qrUrl                 String?     @db.VarChar(500)
+  expiresAt             DateTime    @db.Timestamptz
+  midtransTransactionId String?     @db.VarChar(64)
+  paidAt                DateTime?   @db.Timestamptz
+  refundedAt            DateTime?   @db.Timestamptz
+  refundNote            String?     @db.VarChar(300)
+  createdAt             DateTime    @default(now()) @db.Timestamptz
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("payment_order")
+}
+
+model DrillSession {
+  id         String        @id @default(uuid()) @db.Uuid
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic      String        @db.VarChar(60)
+  startedAt  DateTime      @default(now()) @db.Timestamptz
+  expiresAt  DateTime      @db.Timestamptz
+  finishedAt DateTime?     @db.Timestamptz
+  answers    DrillAnswer[]
+
+  @@index([userId, startedAt])
+  @@map("drill_session")
+}
+
+model DrillAnswer {
+  sessionId   String       @db.Uuid
+  session     DrillSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  number      Int
+  questionId  String       @db.Uuid
+  question    Question     @relation(fields: [questionId], references: [id])
+  optionOrder String       @db.VarChar(5)
+  selectedKey String?      @db.VarChar(1)
+  score       Int?
+
+  @@id([sessionId, number])
+  @@index([questionId])
+  @@map("drill_answer")
+}
+
+model ReviewItem {
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId    String   @db.Uuid
+  question      Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  correctStreak Int      @default(0)
+
+  @@id([userId, questionId])
+  @@map("review_item")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime? @db.Timestamptz
+
+  @@index([userId])
+  @@index([secret])
+  @@map("two_factor")
+}
+
+enum ReportReason {
+  kunci_salah
+  soal_tidak_jelas
+  salah_ketik
+  lainnya
+}
+
+enum ReportStatus {
+  open
+  resolved
+  rejected
+}
+
+model QuestionReport {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String       @db.Uuid
+  question   Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reason     ReportReason
+  note       String?      @db.VarChar(500)
+  status     ReportStatus @default(open)
+  createdAt  DateTime     @default(now()) @db.Timestamptz
+
+  @@unique([userId, questionId])
+  @@index([status, createdAt])
+  @@map("question_report")
+}
+
+model Referral {
+  id         String   @id @default(uuid()) @db.Uuid
+  referrerId String
+  referrer   User     @relation("referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  inviteeId  String   @unique
+  invitee    User     @relation("invitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @db.Timestamptz
+
+  @@index([referrerId])
+  @@map("referral")
+}
+
+model PremiumGift {
+  id          String    @id @default(uuid()) @db.Uuid
+  code        String    @unique @db.VarChar(12)
+  giverId     String
+  giver       User      @relation("giver", fields: [giverId], references: [id], onDelete: Cascade)
+  claimedById String?   @unique
+  claimedBy   User?     @relation("claimer", fields: [claimedById], references: [id], onDelete: SetNull)
+  claimedAt   DateTime? @db.Timestamptz
+  cancelledAt DateTime? @db.Timestamptz
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+
+  @@index([giverId, createdAt])
+  @@map("premium_gift")
+}

@@ -1,0 +1,64 @@
+{
+  "name": "try-cat",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "prisma migrate deploy",
+    "make-admin": "tsx scripts/make-admin.ts",
+    "reset-2fa": "tsx scripts/reset-2fa.ts",
+    "test-email": "tsx scripts/test-email.ts",
+    "import-soal": "tsx scripts/import.ts",
+    "generate-tiu": "tsx scripts/generate-tiu.ts",
+    "purge-audit": "tsx scripts/purge-audit.ts",
+    "expire-exams": "tsx scripts/expire-exams.ts",
+    "check-orders": "tsx scripts/check-orders.ts",
+    "grant-premium": "tsx scripts/grant-premium.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.30",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.4",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-icons": "^5.7.0",
+    "server-only": "^0.0.1",
+    "uqr": "^0.1.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "prisma": "^7.10.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "~3.22.6"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}
