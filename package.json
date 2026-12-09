@@ -14,8 +14,11 @@
     "reset-2fa": "tsx scripts/reset-2fa.ts",
     "test-email": "tsx scripts/test-email.ts",
     "import-soal": "tsx scripts/import.ts",
+    "build-seed": "tsx scripts/build-seed.ts",
+    "seed-soal": "tsx scripts/seed-soal.ts",
     "generate-tiu": "tsx scripts/generate-tiu.ts",
     "purge-audit": "tsx scripts/purge-audit.ts",
+    "purge-unverified": "tsx scripts/purge-unverified.ts",
     "expire-exams": "tsx scripts/expire-exams.ts",
     "check-orders": "tsx scripts/check-orders.ts",
     "grant-premium": "tsx scripts/grant-premium.ts"
