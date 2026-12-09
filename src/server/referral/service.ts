@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { audit } from "../audit";
 import { db } from "../db";
-import { PREMIUM_END } from "../payment/price";
+import { getFreeTryouts, getPremiumEnd } from "../settings/service";
 import { ALPHABET, normalizeCode } from "./code";
 
 export const SIGNUP_CAP = 3;
@@ -54,10 +54,10 @@ export async function progress(userId: string, client: Prisma.TransactionClient 
   return { verified, buyers, bonus: Math.min(verified, SIGNUP_CAP) + BONUS_PER_BUYER * buyers };
 }
 
-/** Jatah try out tanpa Premium: 1 gratis ditambah hadiah ajakan. */
+/** Jatah try out tanpa Premium: jatah gratis dari pengaturan admin ditambah hadiah ajakan. */
 export async function tryoutQuota(userId: string) {
-  const [{ bonus }, used] = await Promise.all([progress(userId), db.examSession.count({ where: { userId } })]);
-  return { bonus, remaining: Math.max(0, 1 + bonus - used) };
+  const [{ bonus }, used, free] = await Promise.all([progress(userId), db.examSession.count({ where: { userId } }), getFreeTryouts()]);
+  return { bonus, remaining: Math.max(0, free + bonus - used) };
 }
 
 /** Premium untuk diri sendiri: diberikan atau dicabut. Mengembalikan true bila hadiah pertama terpakai untuk akun ini. */
@@ -68,7 +68,7 @@ async function syncSelfReward(tx: Prisma.TransactionClient, userId: string, earn
   const other = active ? 0 : await tx.entitlement.count({ where: { userId, source: { not: SOURCE }, revokedAt: null, expiresAt: { gt: new Date() } } });
   if (earned > 0 && !other) {
     if (!active) {
-      const created = await tx.entitlement.createMany({ data: { ...where, expiresAt: PREMIUM_END }, skipDuplicates: true });
+      const created = await tx.entitlement.createMany({ data: { ...where, expiresAt: await getPremiumEnd(true) }, skipDuplicates: true });
       if (!created.count) await tx.entitlement.updateMany({ where, data: { revokedAt: null } });
       events.push("referral.premium_granted");
     }

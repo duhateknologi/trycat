@@ -21,6 +21,8 @@
 
 @layer base {
   body { background: var(--color-page); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  html { scroll-padding-top: 4.5rem; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
 }
 

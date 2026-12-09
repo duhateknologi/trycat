@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireSession } from "@/server/auth/session";
 import { premiumUntil } from "@/server/exam/premium";
+import { getPrice } from "@/server/settings/service";
+import { formatRupiah } from "@/features/settings/format";
 import { Brand } from "./brand";
 import { Nav } from "./nav";
 
@@ -9,7 +11,7 @@ const day = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asi
 /** Kerangka halaman setelah masuk: menu samping di layar lebar, menu bawah di ponsel. */
 export async function AppShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   const { user } = await requireSession();
-  const until = await premiumUntil(user.id);
+  const [until, price] = await Promise.all([premiumUntil(user.id), getPrice()]);
   const admin = (user as { role?: string }).role === "admin";
   return (
     <div className="min-h-dvh lg:flex">
@@ -18,7 +20,7 @@ export async function AppShell({ title, subtitle, children }: { title: string; s
         <Nav variant="side" admin={admin} />
         <Link href="/premium" className="mt-auto rounded-2xl bg-white/10 p-4 text-white">
           <b className="block">{until ? "Premium aktif" : "Akun gratis"}</b>
-          <span className="text-xs text-[#d3e0e8]">{until ? `s.d. ${day.format(until)}` : "Buka Premium Rp17.000"}</span>
+          <span className="text-xs text-[#d3e0e8]">{until ? `s.d. ${day.format(until)}` : `Buka Premium ${formatRupiah(price)}`}</span>
         </Link>
       </aside>
       <div className="min-w-0 flex-1 pb-28 lg:pb-10">

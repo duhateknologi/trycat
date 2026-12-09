@@ -9,7 +9,7 @@ const noop = () => () => {};
 export function ShareActions({ url, code }: { url: string; code: string }) {
   // Menu bagikan bawaan hanya ada di sebagian peramban; server selalu merender tanpa tombolnya.
   const canShare = useSyncExternalStore(noop, () => "share" in navigator, () => false);
-  const text = "Aku lagi latihan SKD CPNS di Try CAT, ada 1 try out gratis. Coba di sini:";
+  const text = "Aku lagi latihan SKD CPNS di Try CAT, ada try out gratis. Coba di sini:";
 
   return (
     <div className="flex flex-col gap-3">

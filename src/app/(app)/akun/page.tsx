@@ -1,4 +1,4 @@
-import { CalendarDays, Crown, Database, FileText, Flag, Gift, Receipt, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import { CalendarDays, Crown, Database, FileText, Flag, Gift, Receipt, Settings, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TwoFactorSettings } from "@/features/auth/two-factor";
@@ -19,6 +19,7 @@ const ADMIN_MENU = [
   ["/admin/peserta", "Peserta", Users],
   ["/admin/transaksi", "Transaksi", Receipt],
   ["/admin/laporan", "Laporan soal", Flag],
+  ["/admin/pengaturan", "Pengaturan", Settings],
 ] as const;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ wajib2fa?: string }> }) {

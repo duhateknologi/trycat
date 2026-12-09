@@ -6,13 +6,14 @@ import { KeyRound, LogIn, Mail, MailCheck, Send, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { FcGoogle } from "react-icons/fc";
 import type { z } from "zod";
 import { LegalLink } from "@/features/legal/legal-link";
 import { PasswordInput } from "@/features/ui/password-input";
 import { Spinner } from "@/features/ui/spinner";
 import { CodeForm } from "./two-factor";
+import { suggestEmail } from "./email-typo";
 import { forgotSchema, loginSchema, registerSchema, resetSchema } from "./schema";
 import { Turnstile } from "./turnstile";
 
@@ -78,22 +79,33 @@ function GoogleButton({ enabled, onError }: { enabled: boolean; onError: (m: str
   );
 }
 
-function CheckEmail({ email }: { email: string }) {
+function CheckEmail({ email, title = "Cek email Anda", onChange }: { email: string; title?: string; onChange?: () => void }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(60);
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
   return (
-    <div role="status" className="flex flex-col items-center gap-4 text-center">
+    <div className="flex flex-col items-center gap-4 text-center">
       <span className="grid size-16 place-items-center rounded-full bg-teal-100 text-teal-600"><MailCheck aria-hidden className="size-8" /></span>
-      <h2 className="text-lg font-semibold">Cek email Anda</h2>
-      <p className="text-muted">Tautan verifikasi dikirim ke <b className="text-ink">{email}</b>. Cek juga folder spam.</p>
-      <button type="button" className="btn btn-soft w-full" disabled={busy} aria-busy={busy} onClick={async () => {
+      <div role="status">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <p className="mt-1 text-muted">Tautan verifikasi dikirim ke <b className="break-all text-ink">{email}</b>. Akun baru bisa dipakai setelah email diverifikasi.</p>
+      </div>
+      <p className="text-sm text-muted">Belum masuk? Tunggu beberapa menit dan cek folder Spam atau Promosi. Akun yang tidak diverifikasi dalam 7 hari dihapus.</p>
+      <button type="button" className="btn btn-soft w-full" disabled={busy || wait > 0} aria-busy={busy} onClick={async () => {
         setBusy(true);
         setStatus("");
         const { error } = await client.sendVerificationEmail({ email, callbackURL: "/dashboard" });
         setStatus(error ? message(error) : "Tautan baru sudah dikirim.");
         setBusy(false);
-      }}>{busy ? <Spinner /> : <Send aria-hidden className="size-4" />}{busy ? "Mengirim…" : "Kirim ulang"}</button>
-      {status && <p className="text-sm text-muted">{status}</p>}
+        setWait(60);
+      }}>{busy ? <Spinner /> : <Send aria-hidden className="size-4" />}{wait ? `Kirim ulang (${wait} dtk)` : "Kirim ulang"}</button>
+      {status && <p role="status" className="text-sm text-muted">{status}</p>}
+      {onChange && <button type="button" className="link cursor-pointer text-sm" onClick={onChange}>Salah alamat? Daftar ulang</button>}
       <Link href="/masuk" className="link text-sm">Ke halaman masuk</Link>
     </div>
   );
@@ -104,7 +116,7 @@ export function RegisterForm({ google, nonce, referralCode = "" }: { google: boo
   const [sentTo, setSentTo] = useState("");
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.input<typeof registerSchema>, unknown, z.output<typeof registerSchema>>({ resolver: zodResolver(registerSchema), defaultValues: { referralCode } });
+  const { register, handleSubmit, control, setValue, formState: { errors, isSubmitting } } = useForm<z.input<typeof registerSchema>, unknown, z.output<typeof registerSchema>>({ resolver: zodResolver(registerSchema), defaultValues: { referralCode } });
 
   const submit = handleSubmit(async (values) => {
     setFailure("");
@@ -113,12 +125,15 @@ export function RegisterForm({ google, nonce, referralCode = "" }: { google: boo
     setSentTo(values.email);
   });
 
-  if (sentTo) return <CheckEmail email={sentTo} />;
+  const typed = useWatch({ control, name: "email" });
+  const suggestion = errors.email ? null : suggestEmail(typed ?? "");
+  if (sentTo) return <CheckEmail email={sentTo} onChange={() => setSentTo("")} />;
   return (
     <form onSubmit={submit} method="post" noValidate className="flex flex-col gap-4">
       {failure && <Alert>{failure}</Alert>}
       <Field label="Nama" autoComplete="name" error={errors.name?.message} {...register("name")} />
       <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+      {suggestion && <p role="status" className="-mt-2 text-sm text-muted">Maksud Anda <button type="button" className="link cursor-pointer font-semibold" onClick={() => setValue("email", suggestion, { shouldValidate: true })}>{suggestion}</button>?</p>}
       <Field label="Kata sandi" type="password" autoComplete="new-password" error={errors.password?.message} {...register("password")} />
       <Field label="Kode ajakan (opsional)" autoComplete="off" autoCapitalize="characters" error={errors.referralCode?.message} {...register("referralCode")} />
       <div className="flex items-start gap-3 text-sm">
@@ -134,7 +149,7 @@ export function RegisterForm({ google, nonce, referralCode = "" }: { google: boo
   );
 }
 
-export function LoginForm({ google, oauthError, passwordReset }: { google: boolean; oauthError?: string; passwordReset?: boolean }) {
+export function LoginForm({ google, oauthError, passwordReset, staleLink }: { google: boolean; oauthError?: string; passwordReset?: boolean; staleLink?: boolean }) {
   const router = useRouter();
   const [failure, setFailure] = useState(
     !oauthError ? "" : oauthError === "unable_to_create_session" ? "Akun ini tidak bisa masuk lewat Google. Pakai email dan kata sandi." : `Login Google gagal (kode: ${oauthError}).`,
@@ -157,10 +172,11 @@ export function LoginForm({ google, oauthError, passwordReset }: { google: boole
   });
 
   if (challenge) return <CodeForm onBack={() => setChallenge(false)} />;
-  if (unverified) return <CheckEmail email={unverified} />;
+  if (unverified) return <CheckEmail email={unverified} title="Email belum diverifikasi" />;
   return (
     <form onSubmit={submit} method="post" noValidate className="flex flex-col gap-4">
       {passwordReset && !failure && <p role="status" className="rounded-xl bg-teal-100 px-4 py-3 text-sm text-teal-600">Kata sandi berhasil diganti. Silakan masuk dengan kata sandi baru.</p>}
+      {staleLink && !failure && <Alert>Tautan verifikasi sudah tidak berlaku, mungkin karena akun didaftarkan ulang. Masuk dengan email dan sandi Anda untuk meminta tautan baru, atau daftar ulang.</Alert>}
       {failure && <Alert>{failure}</Alert>}
       <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <Field label="Kata sandi" type="password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />

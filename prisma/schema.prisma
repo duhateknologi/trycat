@@ -352,3 +352,19 @@ model PremiumGift {
   @@index([giverId, createdAt])
   @@map("premium_gift")
 }
+
+// Perubahan pengaturan oleh admin (harga, tanggal akhir Premium, jatah gratis). Tidak dihapus; yang dibatalkan diberi cancelledAt.
+// Indeks unik parsial (key, effectiveFrom) WHERE cancelledAt IS NULL ada di migrasi, tidak bisa dinyatakan di sini.
+model SettingChange {
+  id            String    @id @default(uuid()) @db.Uuid
+  key           String    @db.VarChar(32)
+  value         String    @db.VarChar(64)
+  reason        String    @db.VarChar(300)
+  effectiveFrom DateTime  @db.Timestamptz
+  createdById   String
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  cancelledAt   DateTime? @db.Timestamptz
+
+  @@index([key, effectiveFrom])
+  @@map("setting_change")
+}

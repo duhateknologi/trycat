@@ -3,6 +3,7 @@
 import { CheckCircle2, Download, Play, QrCode, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { formatRupiah } from "@/features/settings/format";
 import { Spinner } from "@/features/ui/spinner";
 
 type Order = { id: string; status: "pending" | "paid" | "expired" | "failed"; amount: number; hasQr: boolean; remainingSeconds: number };
@@ -15,7 +16,7 @@ const MESSAGES: Record<string, string> = {
   order_in_progress: "Pesanan sedang dibuat. Tunggu sebentar lalu coba lagi.",
 };
 
-export function Checkout() {
+export function Checkout({ endText }: { endText: string }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -54,7 +55,7 @@ export function Checkout() {
       <div className="flex flex-col items-center gap-3 text-center">
         <CheckCircle2 size={48} className="text-teal" aria-hidden />
         <p className="text-lg font-bold">Pembayaran berhasil</p>
-        <p className="text-sm text-muted">Premium aktif sampai 28 Februari 2027.</p>
+        <p className="text-sm text-muted">Premium aktif sampai {endText}.</p>
         <Link className="btn btn-primary w-full" href="/dashboard"><Play size={18} aria-hidden /> Mulai try out</Link>
       </div>
     );
@@ -64,8 +65,8 @@ export function Checkout() {
     return (
       <div className="flex flex-col items-center gap-3 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/api/v1/orders/${order.id}/qr`} alt="Kode QRIS pembayaran Rp17.000" width={260} height={260} />
-        <p className="font-bold">Rp17.000</p>
+        <img src={`/api/v1/orders/${order.id}/qr`} alt={`Kode QRIS pembayaran ${formatRupiah(order.amount)}`} width={260} height={260} />
+        <p className="font-bold">{formatRupiah(order.amount)}</p>
         <p role="status" className="flex items-center gap-2 text-sm text-muted">
           <Spinner /> Menunggu pembayaran · {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
         </p>

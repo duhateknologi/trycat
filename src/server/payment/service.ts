@@ -5,7 +5,8 @@ import { db } from "../db";
 import { premiumUntil } from "../exam/premium";
 import { syncReferrerOf } from "../referral/service";
 import { chargeQris, configured, getStatus, type MidtransStatus } from "./midtrans";
-import { ORDER_MINUTES, PREMIUM_END, PRICE } from "./price";
+import { getPremiumEnd, getPrice } from "../settings/service";
+import { ORDER_MINUTES } from "./price";
 
 export class PaymentError extends Error {
   constructor(public status: number, public code: string) {
@@ -29,6 +30,7 @@ export async function applyStatus(order: Order, s: MidtransStatus) {
   const status = s.transaction_status;
   if (status === "settlement" && s.fraud_status !== "deny") {
     if (Number(s.gross_amount) !== order.amount) return record("payment.amount_mismatch", order, "failure");
+    const end = await getPremiumEnd(true);
     const activated = await db.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         where: { id: order.id, status: { notIn: ["paid", "refunded"] } },
@@ -37,7 +39,7 @@ export async function applyStatus(order: Order, s: MidtransStatus) {
       if (!count) return false;
       await tx.entitlement.upsert({
         where: { userId_source: { userId: order.userId, source: order.orderId } },
-        create: { userId: order.userId, source: order.orderId, expiresAt: PREMIUM_END },
+        create: { userId: order.userId, source: order.orderId, expiresAt: end },
         update: {},
       });
       return true;
@@ -67,7 +69,8 @@ export async function syncOrder(order: Order) {
 }
 
 export async function createOrder(user: { id: string }, headers?: Headers) {
-  if (Date.now() > PREMIUM_END.getTime()) throw new PaymentError(410, "sales_closed");
+  const [price, end] = await Promise.all([getPrice(true), getPremiumEnd(true)]);
+  if (Date.now() > end.getTime()) throw new PaymentError(410, "sales_closed");
   if (!configured()) throw new PaymentError(503, "payment_unavailable");
   const account = await db.user.findUnique({ where: { id: user.id }, select: { termsAcceptedAt: true } });
   if (!account?.termsAcceptedAt) throw new PaymentError(403, "terms_required");
@@ -85,14 +88,14 @@ export async function createOrder(user: { id: string }, headers?: Headers) {
   let order: Order;
   try {
     order = await db.order.create({
-      data: { orderId, userId: user.id, amount: PRICE, expiresAt: new Date(Date.now() + ORDER_MINUTES * 60_000) },
+      data: { orderId, userId: user.id, amount: price, expiresAt: new Date(Date.now() + ORDER_MINUTES * 60_000) },
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new PaymentError(409, "order_in_progress");
     throw e;
   }
   try {
-    const { url, transactionId } = await chargeQris(orderId, PRICE, ORDER_MINUTES);
+    const { url, transactionId } = await chargeQris(orderId, price, ORDER_MINUTES);
     order = await db.order.update({ where: { id: order.id }, data: { qrUrl: url, midtransTransactionId: transactionId } });
   } catch (e) {
     console.error("Gagal membuat QRIS", (e as Error).message);

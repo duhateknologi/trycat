@@ -11,6 +11,7 @@ import { auditAfter, auditSignOut, guardTwoFactor } from "./audit-hooks";
 import { sendResetPassword, sendVerification } from "./mail";
 import { removeUnverifiedCredentials } from "./link-guard";
 import { maySignIn } from "./two-factor-guard";
+import { isStaleVerification, replaceUnverified } from "./unverified";
 
 const google =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -35,6 +36,8 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
     onPasswordReset: async ({ user }, request) => {
+      // Spec 12 D: tautan reset hanya sampai ke pemilik kotak surat, jadi email itu terbukti miliknya.
+      if (!user.emailVerified) await db.user.update({ where: { id: user.id }, data: { emailVerified: true } });
       await audit({ action: "auth.password_reset", actor: user as { id: string; role?: string }, headers: request?.headers });
     },
     sendResetPassword: async ({ user, url }) => {
@@ -89,12 +92,14 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/sign-out") await auditSignOut(ctx);
       if (ctx.path.startsWith("/two-factor/")) await guardTwoFactor(ctx);
+      if (ctx.path === "/verify-email" && (await isStaleVerification(ctx.query?.token))) throw ctx.redirect("/masuk?verifikasi=kedaluwarsa");
       if (ctx.path !== "/sign-up/email") return;
       const { name, email, acceptTerms } = ctx.body ?? {};
       const trimmed = typeof name === "string" ? name.trim() : "";
       if (trimmed.length < 2 || trimmed.length > 60) throw new APIError("UNPROCESSABLE_ENTITY", { code: "INVALID_NAME" });
       if (typeof email !== "string" || email.length > 190) throw new APIError("UNPROCESSABLE_ENTITY", { code: "INVALID_EMAIL" });
       if (acceptTerms !== true) throw new APIError("UNPROCESSABLE_ENTITY", { code: "TERMS_REQUIRED" });
+      await replaceUnverified(email, ctx.headers);
     }),
     after: auditAfter,
   },

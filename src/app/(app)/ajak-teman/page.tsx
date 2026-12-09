@@ -5,25 +5,27 @@ import { ProgressBar } from "@/features/referral/progress-bar";
 import { ShareActions } from "@/features/referral/share";
 import { AppShell } from "@/features/shell/app-shell";
 import { SectionCard, Stat } from "@/features/ui/card";
+import { formatDay } from "@/features/settings/format";
 import { requireSession } from "@/server/auth/session";
 import { premiumUntil } from "@/server/exam/premium";
+import { getPublicSettings } from "@/server/settings/service";
 import { BONUS_PER_BUYER, BUYERS_FOR_PREMIUM, referralStatus, SIGNUP_CAP } from "@/server/referral/service";
 
 export const metadata: Metadata = { title: "Ajak Teman", robots: { index: false, follow: false } };
 
-const freeRewards = [
+const freeRewards = (end: string) => [
   { Icon: UserPlus, title: "+1 try out", text: `Tiap teman mendaftar dan verifikasi email. Maksimal ${SIGNUP_CAP} teman.` },
   { Icon: Ticket, title: `+${BONUS_PER_BUYER} try out`, text: "Tambahan lagi tiap teman membeli Premium. Tanpa batas." },
-  { Icon: Crown, title: "Premium gratis", text: `Setelah ${BUYERS_FOR_PREMIUM} teman membeli Premium. Berlaku s.d. 28 Februari 2027.` },
+  { Icon: Crown, title: "Premium gratis", text: `Setelah ${BUYERS_FOR_PREMIUM} teman membeli Premium. Berlaku s.d. ${end}.` },
 ];
-const premiumRewards = [
+const premiumRewards = (free: number) => [
   { Icon: Gift, title: "Kode hadiah Premium", text: `Tiap ${BUYERS_FOR_PREMIUM} teman membeli Premium, Anda mendapat 1 kode untuk diberikan kepada siapa saja.` },
-  { Icon: HeartHandshake, title: "Bantu teman bersiap", text: "Tiap teman yang mendaftar mendapat 1 try out gratis." },
+  { Icon: HeartHandshake, title: "Bantu teman bersiap", text: free > 0 ? `Tiap teman yang mendaftar mendapat ${free} try out gratis.` : "Tiap teman yang mendaftar bisa mencoba Try CAT." },
 ];
 
 export default async function Page() {
   const { user } = await requireSession();
-  const status = await referralStatus(user.id);
+  const [status, settings] = await Promise.all([referralStatus(user.id), getPublicSettings()]);
   const premium = await premiumUntil(user.id);
   const base = (process.env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
   const towardNext = status.buyers % BUYERS_FOR_PREMIUM;
@@ -64,7 +66,7 @@ export default async function Page() {
 
         <SectionCard title="Hadiah">
           <ul className="flex flex-col gap-4">
-            {(premium ? premiumRewards : freeRewards).map(({ Icon, title, text }) => (
+            {(premium ? premiumRewards(settings.freeTryouts) : freeRewards(formatDay(settings.premiumEnd))).map(({ Icon, title, text }) => (
               <li key={title} className="flex gap-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-100 text-navy"><Icon aria-hidden className="size-5" /></span>
                 <span><b className="block text-sm">{title}</b><span className="text-sm text-muted">{text}</span></span>

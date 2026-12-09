@@ -7,7 +7,7 @@ export const legalDocs = {
         <p>Try CAT menyediakan latihan SKD CPNS. Soalnya adalah soal latihan, bukan soal asli, dan Try CAT bukan layanan resmi BKN. Tidak ada jaminan kelulusan.</p>
         <p>Satu akun untuk satu orang. Dilarang menyalin atau menyebarkan soal dan pembahasan.</p>
         <p>Hadiah Ajak Teman berupa tambahan try out, Premium, atau kode hadiah Premium, bukan uang. Kode hadiah tidak untuk diperjualbelikan. Dilarang mengirim spam atau mengaku sebagai layanan resmi BKN. Hadiah dapat dibatalkan bila ada kecurangan atau pembayaran teman dikembalikan.</p>
-        <p>Premium berlaku sampai 28 Februari 2027. Kebijakan pengembalian dana belum ditetapkan.</p>
+        <p>Harga dan masa berlaku Premium tertera di halaman Harga dan Premium pada saat pembelian. Kebijakan pengembalian dana belum ditetapkan.</p>
       </>
     ),
   },

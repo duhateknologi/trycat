@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, BookOpen, CalendarDays, Crown, Database, Flag, Gift, Home, ListTree, Receipt, User, Users } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, Crown, Database, Flag, Gift, Home, ListTree, Receipt, Settings, User, Users } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { Spinner } from "@/features/ui/spinner";
@@ -22,6 +22,7 @@ const ADMIN_ITEMS = [
   { href: "/admin/peserta", label: "Peserta", Icon: Users },
   { href: "/admin/transaksi", label: "Transaksi", Icon: Receipt },
   { href: "/admin/laporan", label: "Laporan soal", Icon: Flag },
+  { href: "/admin/pengaturan", label: "Pengaturan", Icon: Settings },
 ];
 
 function NavIcon({ Icon }: { Icon: typeof Home }) {

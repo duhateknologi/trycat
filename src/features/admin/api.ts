@@ -9,6 +9,14 @@ const MESSAGES: Record<string, string> = {
   gateway_error: "Midtrans tidak bisa dihubungi. Coba lagi.",
   reason_required: "Alasan minimal 5 karakter.",
   not_found: "Data tidak ditemukan.",
+  invalid_value: "Nilai tidak valid.",
+  out_of_range: "Nilai di luar batas yang diizinkan.",
+  end_in_past: "Tanggal akhir harus di masa depan.",
+  effective_in_past: "Waktu berlaku sudah lewat.",
+  effective_too_far: "Waktu berlaku paling jauh 365 hari dari sekarang.",
+  conflict: "Sudah ada perubahan dengan waktu berlaku yang sama.",
+  already_effective: "Perubahan ini sudah berlaku dan tidak bisa dibatalkan.",
+  already_cancelled: "Perubahan ini sudah dibatalkan.",
 };
 
 export async function adminApi<T>(path: string, init?: { method: string; body: unknown }): Promise<T> {

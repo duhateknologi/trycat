@@ -4,7 +4,7 @@ import { auth } from "../auth/auth";
 import { db } from "../db";
 import { premiumUntil } from "../exam/premium";
 import { getStatus } from "../payment/midtrans";
-import { PREMIUM_END } from "../payment/price";
+import { getPremiumEnd } from "../settings/service";
 import { syncReferrerOf } from "../referral/service";
 import { applyStatus } from "../payment/service";
 
@@ -68,7 +68,7 @@ export async function userAction(admin: Admin, id: string, action: UserAction, r
   const user = await findUser(id);
   if (action === "premium") {
     if (await premiumUntil(id)) throw new AdminError(409, "already_premium");
-    await db.entitlement.create({ data: { userId: id, source: `manual:${Date.now()}`, expiresAt: PREMIUM_END } });
+    await db.entitlement.create({ data: { userId: id, source: `manual:${Date.now()}`, expiresAt: await getPremiumEnd(true) } });
   } else if (action === "block") {
     if (id === admin.id) throw new AdminError(409, "cannot_block_self");
     await db.$transaction([

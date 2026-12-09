@@ -9,7 +9,7 @@ Peserta membayar Rp17.000 lewat QRIS (Midtrans Core API) dan Premium aktif otoma
 
 ## Data Model
 `Order`: id, orderId unik, userId, amount (17000), status (pending/paid/expired/failed), qrUrl, expiresAt, midtransTransactionId?, paidAt?.
-`Entitlement`: userId, orderId unik, startsAt, endsAt (2027-02-28 23:59:59+07:00).
+`Entitlement`: userId, orderId unik, startsAt, endsAt (2027-08-17 23:59:59+07:00).
 
 ## API
 | Method | Path | Isi |

@@ -19,6 +19,8 @@ import { listExams } from "@/server/exam/service";
 import { GIFT_COOKIE } from "@/server/referral/code";
 import { claimableGift } from "@/server/referral/gift";
 import { tryoutQuota } from "@/server/referral/service";
+import { getPrice } from "@/server/settings/service";
+import { formatRupiah } from "@/features/settings/format";
 
 export const metadata: Metadata = { title: "Beranda", robots: { index: false, follow: false } };
 
@@ -31,7 +33,7 @@ function daysToSkd() {
 
 export default async function Page() {
   const { user } = await requireSession();
-  const [exams, premium, quota] = await Promise.all([listExams(user.id), premiumUntil(user.id), tryoutQuota(user.id)]);
+  const [exams, premium, quota, price] = await Promise.all([listExams(user.id), premiumUntil(user.id), tryoutQuota(user.id), getPrice()]);
   const active = exams.find((e) => e.status === "in_progress");
   const done = exams.filter((e) => e.status === "finished");
   const best = done.length ? Math.max(...done.map((e) => e.scoreTotal ?? 0)) : null;
@@ -68,7 +70,7 @@ export default async function Page() {
               {active ? "Try out Anda belum selesai" : canStart ? (done.length ? "Kerjakan try out lagi" : "Kerjakan try out pertama") : "Try out gratis sudah habis"}
             </h2>
             <p className="text-sm text-muted">
-              {active ? "Waktu terus berjalan. Lanjutkan sekarang." : canStart ? `110 soal TWK, TIU, TKP dalam 100 menit.${premium ? "" : ` Sisa try out gratis: ${quota.remaining}.`}` : "Buka Premium Rp17.000 sekali bayar, atau ajak teman untuk try out tambahan."}
+              {active ? "Waktu terus berjalan. Lanjutkan sekarang." : canStart ? `110 soal TWK, TIU, TKP dalam 100 menit.${premium ? "" : ` Sisa try out gratis: ${quota.remaining}.`}` : `Buka Premium ${formatRupiah(price)} sekali bayar, atau ajak teman untuk try out tambahan.`}
             </p>
             {canStart ? <StartExamButton activeId={active?.id} /> : <OutOfTryouts />}
           </Card>

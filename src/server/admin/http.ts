@@ -2,6 +2,7 @@ import { z } from "zod";
 import { audit } from "../audit";
 import { requireAdmin } from "../http/guard";
 import { fail, ok } from "../http/response";
+import { SettingError } from "../settings/service";
 import { AdminError, type Admin, type ListQuery } from "./service";
 
 export const reasonSchema = z.object({ reason: z.string().trim().min(5).max(300) });
@@ -16,7 +17,7 @@ async function run(work: () => Promise<unknown>) {
   try {
     return ok((await work()) ?? null);
   } catch (e) {
-    if (e instanceof AdminError) return fail(e.status, e.code);
+    if (e instanceof AdminError || e instanceof SettingError) return fail(e.status, e.code);
     throw e;
   }
 }
