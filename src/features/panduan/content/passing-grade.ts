@@ -1,0 +1,46 @@
+import type { Guide } from "../types";
+
+export const passingGrade: Guide = {
+  slug: "passing-grade-skd-cpns-2026",
+  title: "Passing Grade SKD CPNS 2026 Resmi",
+  heading: "Passing grade SKD CPNS 2026: nilai ambang batas resmi",
+  description: "Nilai ambang batas SKD CPNS 2026: TWK 65, TIU 80, TKP 166 untuk kebutuhan umum, plus ketentuan khusus dan arti lolos passing grade.",
+  group: "Dasar SKD",
+  published: "2026-12-10",
+  updated: "2026-12-10",
+  related: ["cara-hitung-nilai-skd", "perbedaan-skd-dan-skb", "contoh-soal-twk"],
+  sources: [
+    { label: "KepmenPANRB Nomor 674 Tahun 2026 (JDIH Kementerian PANRB, dicek 10 Desember 2026)", url: "https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf" },
+    { label: "JDIH Kementerian PANRB", url: "https://jdih.menpan.go.id/" },
+  ],
+  body: [
+    { t: "p", text: "Nilai ambang batas, yang sering disebut **passing grade**, adalah nilai paling rendah yang harus dicapai pelamar pada Seleksi Kompetensi Dasar (SKD). Untuk seleksi CPNS tahun anggaran 2026, angkanya ditetapkan dalam Keputusan Menteri PANRB Nomor 674 Tahun 2026 tanggal 20 November 2026." },
+    { t: "h2", text: "Nilai ambang batas untuk kebutuhan umum" },
+    { t: "p", text: "Pelamar kebutuhan umum harus memenuhi **ketiga** nilai ambang batas sekaligus. Satu subtes yang kurang sudah cukup untuk tidak lolos, sebesar apa pun nilai subtes lainnya." },
+    { t: "table", head: ["Subtes", "Jumlah soal", "Nilai maksimal", "Ambang batas"], rows: [
+      ["TWK (Tes Wawasan Kebangsaan)", "30", "150", "65"],
+      ["TIU (Tes Intelegensia Umum)", "35", "175", "80"],
+      ["TKP (Tes Karakteristik Pribadi)", "45", "225", "166"],
+      ["Total", "110", "550", "—"],
+    ] },
+    { t: "p", text: "Contoh: peserta dengan TWK 90 dan TIU 100 tetapi TKP 160 tidak memenuhi ambang batas, karena TKP kurang dari 166." },
+    { t: "h2", text: "Berapa soal yang harus dijawab benar?" },
+    { t: "p", text: "Pada TWK dan TIU setiap jawaban benar bernilai 5 dan jawaban salah bernilai 0. Artinya, untuk mencapai ambang batas Anda perlu minimal **13 soal benar dari 30 pada TWK** (13 × 5 = 65) dan **16 soal benar dari 35 pada TIU** (16 × 5 = 80)." },
+    { t: "p", text: "TKP dinilai berbeda: setiap soal punya skor 1 sampai 5 menurut kualitas pilihan. Untuk 166 dari 225, rata-rata skor Anda perlu sekitar 3,7 per soal. Cara menghitungnya ada di [cara hitung nilai SKD](/panduan/cara-hitung-nilai-skd)." },
+    { t: "note", text: "Angka di atas adalah batas minimum. Karena peserta diperingkat, target latihan yang sehat adalah melampaui batas dengan jarak aman, bukan tepat di batasnya." },
+    { t: "h2", text: "Ketentuan untuk kebutuhan khusus" },
+    { t: "p", text: "Sebagian kategori memakai nilai kumulatif SKD dan batas TIU, bukan tiga angka di atas. Menurut Lampiran II keputusan tersebut:" },
+    { t: "ul", items: [
+      "**Cum laude dan diaspora:** nilai kumulatif SKD minimal 311 dan nilai TIU minimal 85.",
+      "**Penyandang disabilitas dan putra/putri Papua:** nilai kumulatif SKD minimal 286 dan nilai TIU minimal 60.",
+      "**Olahragawan berprestasi:** mengikuti nilai terendah pelamar dalam kategori tersebut.",
+    ] },
+    { t: "p", text: "Kategori lain dan rincian lengkapnya hanya bisa dipastikan lewat dokumen resmi dan pengumuman instansi yang Anda lamar. Cek selalu sebelum membuat target belajar." },
+    { t: "h2", text: "Lolos passing grade belum tentu lanjut ke SKB" },
+    { t: "p", text: "Memenuhi ambang batas hanyalah syarat. Pelamar yang memenuhinya kemudian diperingkat, dan peserta yang berhak mengikuti SKB paling banyak **tiga kali jumlah kebutuhan jabatan**. Jadi nilai yang jauh di atas batas memberi peluang lebih besar. Perbedaan SKD dan SKB dibahas di [perbedaan SKD dan SKB](/panduan/perbedaan-skd-dan-skb)." },
+    { t: "h2", text: "Memakai nilai SKD 2024" },
+    { t: "p", text: "Keputusan ini juga mengatur pelamar yang memakai nilai SKD 2024. Syaratnya antara lain NIK dan jenjang pendidikan yang sama dengan seleksi 2024, nilai memenuhi ambang batas 2026 sesuai kebutuhan yang dilamar, dan lulus seleksi administrasi 2026. Pelamar yang memilih nilai 2024 tidak mengikuti SKD 2026, dan sebaliknya. Baca ketentuan lengkapnya di dokumen resmi sebelum memutuskan." },
+    { t: "h2", text: "Latihan menuju ambang batas" },
+    { t: "p", text: "Try out yang menampilkan skor per subtes membantu Anda melihat subtes mana yang masih di bawah batas. Anda bisa mulai dengan [try out gratis di Try CAT](/daftar), lalu fokus berlatih pada subtes yang paling tertinggal." },
+  ],
+};

@@ -1,0 +1,55 @@
+import type { Guide } from "../types";
+
+export const materi: Guide = {
+  slug: "materi-skd-cpns",
+  title: "Materi SKD CPNS 2026: TWK, TIU, TKP",
+  heading: "Materi SKD CPNS 2026: isi TWK, TIU, dan TKP",
+  description: "Materi SKD CPNS 2026: 110 soal dalam 100 menit. Rincian submateri TWK, TIU, dan TKP beserta jumlah soal dan cara menyiapkannya.",
+  group: "Dasar SKD",
+  published: "2026-12-10",
+  updated: "2026-12-10",
+  related: ["strategi-mengerjakan-skd", "tips-lulus-twk", "rumus-tiu-yang-sering-keluar"],
+  sources: [
+    { label: "KepmenPANRB Nomor 674 Tahun 2026, Lampiran I bagian F (dicek 10 Desember 2026)", url: "https://data-jdih.menpan.go.id/dokumen/2026kepmenpanrb674.pdf" },
+  ],
+  body: [
+    { t: "p", text: "SKD terdiri atas tiga subtes dengan total 110 soal yang dikerjakan dalam 100 menit melalui komputer (CAT). Untuk peserta penyandang disabilitas sensorik netra pada kebutuhan khusus disabilitas, durasinya 130 menit. Berikut isi masing-masing subtes menurut lampiran keputusan resmi." },
+    { t: "table", head: ["Subtes", "Jumlah soal", "Skor per soal", "Nilai maksimal"], rows: [
+      ["TWK", "30", "5 jika benar, 0 jika salah", "150"],
+      ["TIU", "35", "5 jika benar, 0 jika salah", "175"],
+      ["TKP", "45", "1 sampai 5", "225"],
+    ] },
+    { t: "h2", text: "TWK: Tes Wawasan Kebangsaan" },
+    { t: "p", text: "TWK mengukur pemahaman tentang bangsa dan negara serta sikap dasar sebagai calon abdi negara. Materinya terdiri atas lima bagian:" },
+    { t: "ul", items: [
+      "**Nasionalisme:** sejarah perjuangan dan rasa kebangsaan.",
+      "**Integritas:** kejujuran, tanggung jawab, dan sikap saat menghadapi benturan kepentingan.",
+      "**Bela negara:** kesadaran dan peran warga dalam menjaga negara.",
+      "**Empat konsensus kebangsaan:** Pancasila, UUD 1945, NKRI, dan Bhinneka Tunggal Ika.",
+      "**Bahasa Indonesia:** ejaan, kalimat efektif, dan memahami bacaan.",
+    ] },
+    { t: "p", text: "Cara menyiapkannya dibahas di [tips lulus TWK](/panduan/tips-lulus-twk)." },
+    { t: "h2", text: "TIU: Tes Intelegensia Umum" },
+    { t: "p", text: "TIU mengukur kemampuan berpikir. Materinya dibagi menjadi tiga kelompok:" },
+    { t: "ul", items: [
+      "**Kemampuan verbal:** silogisme, penalaran induktif, dan analitis.",
+      "**Kemampuan numerik:** berhitung, deret angka, perbandingan kuantitatif, dan soal cerita.",
+      "**Kemampuan figural:** serial, analogi, dan penalaran matriks.",
+    ] },
+    { t: "p", text: "Ringkasan rumus yang paling sering dipakai ada di [rumus TIU](/panduan/rumus-tiu-yang-sering-keluar), dan strateginya di [tips lulus TIU](/panduan/tips-lulus-tiu)." },
+    { t: "h2", text: "TKP: Tes Karakteristik Pribadi" },
+    { t: "p", text: "TKP menilai sikap dan perilaku kerja lewat situasi sehari-hari di tempat kerja. Enam bagian materinya:" },
+    { t: "ul", items: [
+      "**Pelayanan publik**",
+      "**Jejaring kerja**",
+      "**Sosial budaya**",
+      "**Adaptasi terhadap perkembangan teknologi informasi dan komunikasi**",
+      "**Profesionalisme**",
+      "**Anti radikalisme**",
+    ] },
+    { t: "p", text: "Tidak ada jawaban yang sepenuhnya salah pada TKP, tetapi nilainya berbeda-beda. Pelajari polanya di [tips lulus TKP](/panduan/tips-lulus-tkp)." },
+    { t: "h2", text: "Bagaimana membagi waktu belajar" },
+    { t: "p", text: "TKP memiliki soal terbanyak (45) dan nilai maksimal terbesar (225), tetapi ambang batasnya (166) membutuhkan konsistensi memilih jawaban terbaik. TIU sering dianggap paling menantang karena waktu terbatas. TWK paling banyak mengandalkan hafalan dan pemahaman konsep. Pembagian yang masuk akal bergantung pada hasil try out Anda: [lihat dulu skor per subtes](/panduan/cara-hitung-nilai-skd) lalu alokasikan lebih banyak waktu pada subtes yang paling jauh dari batas." },
+    { t: "p", text: "Anda bisa mengetahui posisi Anda dengan [try out gratis](/daftar) yang menyusun soal mengikuti tiga subtes dan submateri ini." },
+  ],
+};

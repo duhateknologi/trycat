@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowRight, BookOpen, ChartColumn, Check, Clock, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { SessionCta } from "@/features/shell/session-cta";
+import { PanduanTeaser } from "@/features/marketing/panduan-teaser";
 import { Facts } from "@/features/marketing/facts";
 import { Invite } from "@/features/marketing/invite";
 import { Preview } from "@/features/marketing/preview";
@@ -12,9 +13,15 @@ import { formatDay, formatRupiah, freeLabel } from "@/features/settings/format";
 import { LandingNav } from "@/features/marketing/landing-nav";
 import { getPublicSettings } from "@/server/settings/service";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
-// Harga dan tanggal berlaku bisa diubah admin; jangan dibekukan saat build.
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: { absolute: "Try Out SKD CPNS 2026 Gratis — Simulasi CAT | Try CAT" },
+  description: "Simulasi CAT SKD CPNS 2026: 110 soal TWK, TIU, TKP dalam 100 menit, skor per subtes, ambang batas, dan latihan bagian terlemah. Coba gratis.",
+  alternates: { canonical: "/" },
+  openGraph: { title: "Try Out SKD CPNS 2026 — Simulasi CAT | Try CAT", description: "Tahu subtes mana yang masih kurang. 110 soal, 100 menit, skor TWK, TIU, TKP.", url: "/" },
+};
+// Harga dan tanggal berlaku bisa diubah admin: dirender ulang tiap 60 detik (dan segera saat admin menyimpan),
+// sehingga halaman bisa di-cache CDN dan cepat bagi pengunjung maupun Googlebot.
+export const revalidate = 60;
 
 const steps = [
   ["Daftar", "Pakai email atau akun Google."],
@@ -152,6 +159,8 @@ export default async function Home() {
             </div>
         </Section>
 
+        <PanduanTeaser />
+
         <Invite />
 
         <Section id="tanya-jawab" over="Tanya jawab" title="Sebelum Anda mulai" width="narrow">
@@ -172,6 +181,18 @@ export default async function Home() {
           </div>
         </section>
       </main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              { "@type": "Organization", "@id": "https://try-cat.web.id/#org", name: "Try CAT", url: "https://try-cat.web.id", logo: "https://try-cat.web.id/icon.svg" },
+              { "@type": "WebSite", "@id": "https://try-cat.web.id/#site", url: "https://try-cat.web.id", name: "Try CAT", inLanguage: "id-ID", publisher: { "@id": "https://try-cat.web.id/#org" } },
+            ],
+          }),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

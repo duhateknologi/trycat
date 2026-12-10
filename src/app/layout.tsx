@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Try CAT — Try out SKD CPNS", template: "%s — Try CAT" },
   description: "Try out SKD CPNS 2026 gratis: 110 soal TWK, TIU, TKP dalam 100 menit, skor per subtes, ambang batas, dan latihan bagian terlemah.",
-  openGraph: { siteName: "Try CAT", locale: "id_ID", type: "website" },
+  openGraph: { siteName: "Try CAT", locale: "id_ID", type: "website", url: siteUrl },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

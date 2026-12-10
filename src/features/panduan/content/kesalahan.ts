@@ -1,0 +1,33 @@
+import type { Guide } from "../types";
+
+export const kesalahan: Guide = {
+  slug: "kesalahan-umum-peserta-skd",
+  title: "Kesalahan Umum Peserta SKD CPNS",
+  heading: "Kesalahan umum peserta SKD CPNS dan cara menghindarinya",
+  description: "Kesalahan umum peserta SKD CPNS yang menurunkan skor: salah mengatur waktu, mengabaikan TKP, tidak meninjau jawaban, dan cara menghindarinya.",
+  group: "Strategi belajar",
+  published: "2026-12-10",
+  updated: "2026-12-10",
+  related: ["strategi-mengerjakan-skd", "rencana-belajar-skd-30-hari", "tips-lulus-tkp"],
+  body: [
+    { t: "p", text: "Banyak peserta gagal bukan karena kurang pintar, tetapi karena kebiasaan belajar dan mengerjakan yang bisa diperbaiki. Berikut kesalahan yang sering terjadi dan cara menghindarinya." },
+    { t: "h2", text: "1. Hanya melihat total nilai" },
+    { t: "p", text: "Total nilai yang tinggi tidak menolong bila satu subtes di bawah batas. Pelamar kebutuhan umum harus memenuhi ketiga ambang batas sekaligus (TWK 65, TIU 80, TKP 166). **Solusi:** baca skor per subtes setiap try out, lalu fokus pada subtes yang paling jauh di bawah batas. Lihat [passing grade SKD](/panduan/passing-grade-skd-cpns-2026)." },
+    { t: "h2", text: "2. Menganggap TKP mudah" },
+    { t: "p", text: "TKP tampak seperti soal akal sehat, sehingga banyak peserta tidak berlatih. Padahal selisih antara pilihan bernilai 5 dan 4 sering tipis, dan 166 membutuhkan rata-rata sekitar 3,7 per soal. **Solusi:** berlatih membaca skor semua pilihan dan pelajari pola [jawaban bernilai tinggi](/panduan/tips-lulus-tkp)." },
+    { t: "h2", text: "3. Menghabiskan waktu pada satu soal sulit" },
+    { t: "p", text: "Satu soal TIU yang memakan lima menit sama dengan kehilangan beberapa soal mudah di akhir. **Solusi:** tandai soal yang belum terarah dalam dua kali waktu rata-rata, pilih tebakan, lalu lanjut. Lihat [strategi mengerjakan SKD](/panduan/strategi-mengerjakan-skd)." },
+    { t: "h2", text: "4. Membiarkan soal kosong" },
+    { t: "p", text: "Pada TWK dan TIU, jawaban salah maupun kosong sama-sama bernilai 0. Pada TKP, setiap pilihan bernilai minimal 1, sedangkan soal kosong bernilai 0. **Solusi:** pastikan semua soal terisi sebelum waktu habis." },
+    { t: "h2", text: "5. Mengerjakan try out tanpa meninjau" },
+    { t: "p", text: "Mengerjakan banyak soal tanpa membaca pembahasan membuat kesalahan yang sama terulang. **Solusi:** untuk setiap soal salah, tulis penyebabnya (tidak paham konsep, salah hitung, salah baca, atau kehabisan waktu). Dari catatan itu Anda tahu apa yang harus diperbaiki." },
+    { t: "h2", text: "6. Menghafal tanpa memahami" },
+    { t: "p", text: "Hafalan tanggal dan pasal membantu, tetapi soal TWK sering menguji penerapan. **Solusi:** pahami alasan dan urutan, dan latih soal situasi pada bagian integritas dan bela negara." },
+    { t: "h2", text: "7. Berlatih tanpa batas waktu" },
+    { t: "p", text: "Mengerjakan soal tanpa menghitung waktu membuat Anda terkejut pada ujian sebenarnya. **Solusi:** latih dalam kondisi ujian: 110 soal, 100 menit, tanpa jeda." },
+    { t: "h2", text: "8. Belajar terlalu banyak di hari terakhir" },
+    { t: "p", text: "Belajar semalaman sebelum ujian menurunkan konsentrasi. **Solusi:** pada dua hari terakhir cukup tinjau catatan kesalahan, dan tidur cukup." },
+    { t: "note", text: "Tidak ada satu pun kebiasaan di atas yang butuh bakat khusus untuk diperbaiki. Semuanya bisa dilatih dengan try out yang ditinjau secara teratur." },
+    { t: "p", text: "Mulai berlatih dengan [try out gratis](/daftar) dan susun jadwalnya lewat [rencana belajar 30 hari](/panduan/rencana-belajar-skd-30-hari)." },
+  ],
+};

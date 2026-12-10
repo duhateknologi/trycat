@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { adminAction } from "@/server/admin/http";
 import { requireAdmin } from "@/server/http/guard";
 import { ok } from "@/server/http/response";
@@ -11,5 +12,8 @@ export async function GET(request: Request) {
 }
 
 export const POST = (request: Request) =>
-  adminAction(request, changeSchema, (admin, body) =>
-    scheduleChange(admin, { key: body.key, value: body.value, effectiveFrom: body.effectiveFrom ? new Date(body.effectiveFrom) : undefined, reason: body.reason }, request.headers));
+  adminAction(request, changeSchema, async (admin, body) => {
+    const result = await scheduleChange(admin, { key: body.key, value: body.value, effectiveFrom: body.effectiveFrom ? new Date(body.effectiveFrom) : undefined, reason: body.reason }, request.headers);
+    revalidatePath("/");
+    return result;
+  });
